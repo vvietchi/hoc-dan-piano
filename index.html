@@ -45,6 +45,7 @@ h1,h2,h3{margin:0;line-height:1.2;font-family:"Baloo 2","Be Vietnam Pro",system-
 .cont h3{font-size:clamp(28px,4vw,36px);line-height:1.15;margin:2px 0}
 .cont .note{color:#4d3c00;font-size:14px}
 .cont .btn{background:#1d1b3a;color:#fff;margin-top:14px;padding:0 28px;border-radius:24px}
+.hb{display:flex;flex-wrap:wrap;gap:0 10px}.cont .btn.lt{background:#fff;color:#1d1b3a;padding:0 20px}
 .cont .art{display:block;width:100%;height:auto;aspect-ratio:400/190;margin-top:auto}
 .btn{min-height:48px;border-radius:14px;border:0;padding:0 20px;font-weight:600;background:var(--card2);color:var(--ink)}
 .btn.pri{background:var(--blue);color:#fff}
@@ -200,7 +201,7 @@ h1,h2,h3{margin:0;line-height:1.2;font-family:"Baloo 2","Be Vietnam Pro",system-
     <div class="grid g2">
       <div class="card cont">
         <div class="tx"><div class="nxk">Bài gợi ý tiếp theo</div><h3 id="nxName">Tay phải ở vị trí Đô</h3><div class="note" id="nxSub"></div>
-        <button class="btn" id="nxGo" type="button">Tập ngay</button></div>
+        <div class="hb"><button class="btn" id="nxGo" type="button">Tập ngay</button><button class="btn lt" id="heroSnap" type="button">Nhập bản nhạc</button></div></div>
         <svg class="art" viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <circle cx="318" cy="96" r="84" fill="#ffdf78"/>
           <g transform="rotate(-7 200 130)">
@@ -290,10 +291,15 @@ h1,h2,h3{margin:0;line-height:1.2;font-family:"Baloo 2","Be Vietnam Pro",system-
 <!-- IMPORT -->
 <section class="imp" id="imp" hidden aria-label="Bản nhạc của tôi">
   <div class="ph"><button class="back" id="iBack" type="button" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="tt"><h2 id="iT">Thêm bản nhạc</h2></div></div>
+  <div class="in" id="iHow" hidden>
+    <p style="margin:0">Trang này nối được với đàn nhưng không gọi được Claude. Việc đọc ảnh làm trong app Claude, rồi chuyển bài sang đây bằng mã:</p>
+    <ol style="margin:0;padding-inline-start:22px;display:grid;gap:8px"><li>Mở app Claude, vào trang Học đàn piano.</li><li>Bấm <b>Nhập bản nhạc</b>, chụp hoặc chọn ảnh, rồi bấm <b>Để Claude đọc bản nhạc</b>.</li><li>Đọc xong, bấm <b>Chuyển sang máy khác</b> để sao chép mã.</li><li>Quay lại đây và dán mã.</li></ol>
+    <div class="row"><button class="btn pri" id="howPaste" type="button">Dán mã bài</button></div>
+  </div>
   <div class="in" id="iRead">
     <p class="lead" style="margin:0">Chụp thẳng góc, đủ sáng, thấy rõ cả hai mép khuông nhạc. Bài nhiều trang thì thêm ảnh theo đúng thứ tự.</p>
     <div class="thumbs" id="thumbs"></div>
-    <div class="row"><button class="btn" id="iCam" type="button">Chụp thêm</button><button class="btn" id="iAdd" type="button">Chọn thêm ảnh</button></div>
+    <div class="row"><button class="btn" id="iCam" type="button">Chụp ảnh</button><button class="btn" id="iAdd" type="button">Chọn ảnh có sẵn</button></div>
     <p class="msg" id="iMsg" role="status"></p>
     <div class="row"><button class="btn pri" id="iGo" type="button">Để Claude đọc bản nhạc</button><button class="btn" id="iStop" type="button" hidden>Dừng</button></div>
     <p class="note" style="margin:0">Ảnh được gửi tới Claude bằng tài khoản của anh và tính vào hạn mức sử dụng. Lần đầu sẽ có hộp hỏi cho phép. Trang chỉ lưu nốt nhạc, không lưu ảnh.</p>
@@ -1136,7 +1142,7 @@ function loadPage(file) {
 async function addFiles(input) {
   const fs = [...input.files]; input.value = ''; if (!fs.length) return;
   if ($('imp').hidden || !$('iEdit').hidden) pages = [];
-  cur = null; $('imp').hidden = false; $('iRead').hidden = false; $('iEdit').hidden = true; $('iT').textContent = 'Thêm bản nhạc'; say('Đang mở ảnh…');
+  cur = null; $('imp').hidden = false; $('iRead').hidden = false; $('iHow').hidden = $('iEdit').hidden = true; $('iT').textContent = 'Thêm bản nhạc'; say('Đang mở ảnh…');
   let bad = 0; for (const f of fs) { try { pages.push(await loadPage(f)); } catch (e) { bad++; } }
   say(bad ? bad + ' tệp không mở được. Anh dùng ảnh JPG hoặc PNG.' : '', bad); drawThumbs();
 }
@@ -1152,7 +1158,7 @@ function drawThumbs() {
 }
 const cut = (c, y, h) => new Promise((ok, no) => {
   const k = Math.min(1, 1700 / Math.max(c.width, h)), o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(h * k);
-  o.getContext('2d').drawImage(c, 0, y, c.width, h, 0, 0, o.width, o.height); o.toBlob(b => b ? ok(b) : no({ code: 'image_rejected' }), 'image/jpeg', 0.9);
+  o.getContext('2d').drawImage(c, 0, y, c.width, h, 0, 0, o.width, o.height); try { const t = atob(o.toDataURL('image/jpeg', 0.9).split(',')[1]), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); setTimeout(ok, 0, new Blob([u], { type: 'image/jpeg' })); } catch (e) { no({ code: 'image_rejected' }); }
 });
 async function shots(max) { // cả trang, rồi các dải ngang chồng mép để nốt nhỏ vẫn rõ
   const n = Math.min(3, Math.floor(max / pages.length) - 1), out = [], lab = [];
@@ -1204,6 +1210,7 @@ async function readPages() {
     const sample = await use('sample'); if (!sample) throw { code: 'images_unavailable' };
     const lim = await sample.limits().catch(() => null); if (!lim || !lim.images) throw { code: 'images_unavailable' };
     if (pages.length > lim.images.maxCount) { say('Mỗi lần đọc tối đa ' + lim.images.maxCount + ' trang. Anh bỏ bớt ảnh.', true); return; }
+    say('Đang chuẩn bị ảnh…');
     const { out, lab } = await shots(lim.images.maxCount);
     if (my.signal.aborted) return;
     say('Claude đang xem bản nhạc, thường mất một đến vài phút…');
@@ -1227,7 +1234,7 @@ function check() {
 let peekT = [];
 function peek(m) { audio(); peekT.forEach(clearTimeout); peekT = []; const b = 60 / cur.bpm * 1000; compile({ time: cur.time, ms: [m] }).s.forEach(st => peekT.push(setTimeout(() => st.k.forEach(k => tone(k.m, Math.max(0.4, k.len * b / 1000 * 1.2))), st.t * b))); }
 function editSong(song, fresh) {
-  cur = song; $('imp').hidden = false; $('iRead').hidden = true; $('iEdit').hidden = false; $('imp').scrollTop = 0; $('eDel').textContent = 'Xóa bài'; $('codeBox').hidden = true;
+  cur = song; $('imp').hidden = false; $('iRead').hidden = $('iHow').hidden = true; $('iEdit').hidden = false; $('imp').scrollTop = 0; $('eDel').textContent = 'Xóa bài'; $('codeBox').hidden = true;
   $('iT').textContent = fresh ? 'Claude đã đọc xong' : 'Sửa bài'; $('eNote').textContent = [song.key ? 'Giọng ' + song.key + '.' : '', song.note, 'Claude có thể đọc nhầm nốt, anh nghe mẫu và so với bản giấy trước khi tập.'].filter(Boolean).join(' ');
   $('eName').value = song.title; $('eTime').value = song.time; $('eBpm').value = song.bpm; $('ms').textContent = '';
   song.ms.forEach((m, i) => {
@@ -1251,9 +1258,9 @@ $('eDel').addEventListener('click', async e => {
 });
 $('iBack').addEventListener('click', () => { if (ctl) ctl.abort(); peekT.forEach(clearTimeout); $('imp').hidden = true; cur = null; pages = []; renderOwn(); });
 $('iGo').addEventListener('click', readPages); $('iStop').addEventListener('click', () => ctl && ctl.abort());
-for (const [b, f] of [['bCam', 'fCam'], ['iCam', 'fCam'], ['bPick', 'fPick'], ['iAdd', 'fPick']]) $(b).addEventListener('click', () => $(f).click());
+for (const [b, f] of [['iCam', 'fCam'], ['bPick', 'fPick'], ['iAdd', 'fPick']]) $(b).addEventListener('click', () => $(f).click());
+$('bCam').addEventListener('click', () => ALONE ? openImport() : $('fCam').click());
 $('fCam').addEventListener('change', e => addFiles(e.target)); $('fPick').addEventListener('change', e => addFiles(e.target));
-$('homeSnap').addEventListener('click', () => show('practice'));
 
 /* chuyển bài giữa bản trong Claude và bản web riêng bằng mã chữ */
 const CODE = 'DAN1:';
@@ -1272,11 +1279,14 @@ $('pGo').addEventListener('click', () => {
   if (!compile(x).s.length) { $('pMsg').textContent = 'Bài này chưa có nốt nào.'; return; }
   SONGS.unshift(x); push(x); renderOwn(); $('pIn').value = ''; $('pMsg').textContent = ''; $('pasteBox').hidden = true; toast('Đã thêm: ' + x.title);
 });
-if (!window.claude) { // bản web riêng: không có Claude để đọc ảnh
-  $('bCam').hidden = $('bPick').hidden = true; $('bPaste').classList.add('dk');
-  document.querySelector('#v-practice .snap p').textContent = 'Chụp và đọc bản nhạc trong app Claude, bấm Sửa, Chuyển sang máy khác, rồi dán mã vào đây.';
-  document.querySelector('#v-home .snap p').textContent = 'Claude đọc ảnh trong app Claude, rồi anh dán mã bài sang đây để tập với đàn.';
+const ALONE = /\.github\.io$/.test(location.hostname) || location.search.includes('rieng'); // bản web riêng: không gọi được Claude
+function openImport() {
+  cur = null; $('imp').hidden = false; $('iEdit').hidden = true; $('iRead').hidden = ALONE; $('iHow').hidden = !ALONE; $('iT').textContent = 'Nhập bản nhạc'; $('imp').scrollTop = 0;
+  if (!ALONE && !ctl) { pages = []; say(''); drawThumbs(); }
 }
+$('heroSnap').addEventListener('click', openImport); $('homeSnap').addEventListener('click', openImport);
+$('howPaste').addEventListener('click', () => { $('imp').hidden = true; show('practice'); $('pasteBox').hidden = false; $('pIn').focus(); });
+if (ALONE) { $('bPick').hidden = true; $('bCam').textContent = 'Nhập từ ảnh'; }
 
 /* settings */
 for (const k of ['snd','sndMidi','hint','anyOct','black']) $(k).addEventListener('change', e => { opt[k] = e.target.checked; store.opt = opt; save(); paint(); });
