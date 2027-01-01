@@ -569,7 +569,7 @@ function drawHands(act) {
 }
 
 /* ---------- sheet music ---------- */
-const GAP = 10, TT = 34, BT = TT + 4 * GAP + 62, SH = BT + 4 * GAP + 36, CW = 50, X0 = 60;
+const GAP = 10, TT = 48, BT = TT + 4 * GAP + 62, SH = BT + 4 * GAP + 50, CW = 50, X0 = 60;
 const yT = d => TT + (38 - d) * GAP / 2, yB = d => BT + (26 - d) * GAP / 2;
 let sheetSteps = [], sheetCur = 0;
 function perPage() { const w = $('score').parentElement.clientWidth || 600; return Math.max(5, Math.floor((Math.max(w, 420) - X0 - 10) / CW)); }
@@ -610,7 +610,7 @@ function drawSheet(steps, cur) {
         s += `<line x1="${sx}" x2="${sx}" y1="${y1}" y2="${y2}" stroke="${col}" stroke-width="1.6"/>`;
         for (let q = 0; q < (nd < 0.45 ? 2 : nd < 1 ? 1 : 0); q++) s += `<path d="M${sx} ${y2 + (up ? 7 : -7) * q} q 9 ${up ? 7 : -7} 6 ${up ? 17 : -17}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
       }
-      const fy = h === 'R' ? TT - 14 : BT + 4 * GAP + 24, fc = h === 'R' ? 'var(--blue)' : 'var(--teal)';
+      const fy = h === 'R' ? Math.max(12, Math.min(TT - 14, Math.min(...ys) - 11)) : Math.min(SH - 6, Math.max(BT + 4 * GAP + 24, Math.max(...ys) + 20)), fc = h === 'R' ? 'var(--blue)' : 'var(--teal)';
       s += `<text x="${cx}" y="${fy}" font-size="13" font-weight="700" text-anchor="middle" fill="${fc}">${ns.map(n => n.f).join(h === 'R' ? '' : '')}</text>`;
     }
   });
