@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Học đàn">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2f5bff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Học đàn piano</title>
 <meta name="claude:search" content="App tự học đàn piano bằng tiếng Việt, nối với đàn điện qua MIDI (USB hoặc Bluetooth) hoặc chạm bàn phím trên màn hình. Có bài đặt tay, tìm nốt, hợp âm và 50 bài luyện tập chia 5 cấp, có khuông nhạc, số ngón và hình bàn tay. Chụp hoặc chọn ảnh bản nhạc để Claude đọc thành bài tập, nghe mẫu và sửa từng ô nhịp. Chấm đúng sai, tốc độ, sao và cấp độ trình độ để phấn đấu. Giao diện kiểu ứng dụng di động với thanh tab dưới, giống app piano trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -183,13 +190,17 @@ h1,h2,h3{margin:0;line-height:1.2;font-family:"Baloo 2","Be Vietnam Pro",system-
 .ls .best,.fing .r,.fb.ok,.tabbar button[aria-current=page]{color:var(--link)}.fing .l{color:light-dark(#067a71,#5fd8cc)}.fb.bad{color:light-dark(#c92a1e,#ff9a8a)}
 .tabbar svg{box-sizing:content-box;padding:3px 16px;border-radius:16px}.tabbar button[aria-current=page] svg{background:var(--blue2)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.inst{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;background:var(--blue2);border-radius:16px;padding:12px 14px;font-size:15px}
+.inst[hidden]{display:none}.inst b{display:block}.inst p{margin:2px 0 0;color:var(--mute);font-size:14px}.inst button{margin-inline-start:auto;flex:none}
+.lvl{width:46px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}.lvl i{display:block;height:100%;width:0;background:#22c55e}
+.lvl[hidden]{display:none}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="2" width="18" height="16" rx="2" fill="#fff"/><rect x="5" y="2" width="2.4" height="9" fill="#10131a"/><rect x="11.5" y="2" width="2.4" height="9" fill="#10131a"/><path d="M9.5 11v7" stroke="#10131a" stroke-width="1"/></svg></span>Học đàn</div>
   <select id="dev" aria-label="Chọn đàn" hidden></select>
-  <button class="pill" id="go" type="button"><span class="dot" id="dot"></span><span id="goT">Kết nối đàn</span></button>
+  <button class="pill" id="go" type="button"><span class="dot" id="dot"></span><span id="goT">Kết nối đàn</span><span class="lvl" id="micLvl" hidden><i></i></span></button>
   <button class="pill lvchip" id="lvChip" type="button">Cấp 1</button>
 </header>
 
@@ -198,6 +209,7 @@ h1,h2,h3{margin:0;line-height:1.2;font-family:"Baloo 2","Be Vietnam Pro",system-
   <section class="view" id="v-home">
     <h1 class="title">Hôm nay tập gì?</h1>
     <p class="lead" id="st">Chưa kết nối đàn. Anh vẫn chạm phím trên màn hình để tập được.</p>
+    <div class="inst" id="inst" hidden><span><b>Mở như một app trên iPad</b><p>Trong Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn <b style="display:inline">Thêm vào MH chính</b>. Lần sau anh mở biểu tượng Học đàn trên màn hình chính.</p></span><button class="btn sm" id="instX" type="button">Để sau</button></div>
     <div class="grid g2">
       <div class="card cont">
         <div class="tx"><div class="nxk">Bài gợi ý tiếp theo</div><h3 id="nxName">Tay phải ở vị trí Đô</h3><div class="note" id="nxSub"></div>
@@ -269,11 +281,13 @@ h1,h2,h3{margin:0;line-height:1.2;font-family:"Baloo 2","Be Vietnam Pro",system-
           <label>Tô sáng phím và số ngón <input type="checkbox" id="hint" checked></label>
           <label>Chấp nhận đúng nốt ở quãng tám khác <input type="checkbox" id="anyOct"></label>
           <label>Bài Tìm nốt có cả phím đen <input type="checkbox" id="black"></label>
+          <label>Nghe tiếng đàn qua micro <button class="btn sm" id="micBtn" type="button">Bật micro</button></label>
+          <label>Độ nhạy micro <select id="micSens"><option value="low">Thấp (phòng ồn)</option><option value="mid">Vừa</option><option value="high">Cao (đàn nhỏ tiếng)</option></select></label>
           <label>Tên nốt <select id="lbl"><option value="both">Cả hai</option><option value="vi">Đô Rê Mi</option><option value="en">C D E</option></select></label>
         </div>
         <div class="card help">
           <h3>Số ngón tay</h3><p>Hai tay giống nhau: ngón cái 1, trỏ 2, giữa 3, áp út 4, út 5. Tay phải màu xanh dương, tay trái màu xanh ngọc. Trên khuông nhạc, số ngón tay phải ở trên, tay trái ở dưới.</p>
-          <h3>Nối đàn với iPad</h3><p>Cắm cáp USB từ đàn vào iPad (iPad cổng Lightning cần đầu chuyển USB Camera Adapter), hoặc bật Bluetooth MIDI trên đàn. Mở trang trong app MIDIWeb Browser rồi bấm Kết nối đàn. Trên máy tính dùng Chrome hoặc Edge, hoặc gõ phím A W S E D F T G Y H U J K.</p>
+          <h3>Nối đàn với iPad</h3><p>Safari trên iPad chưa đọc được tín hiệu MIDI, nên khi mở trực tiếp, trang nghe tiếng đàn qua micro: bấm Kết nối đàn, cho phép micro, bật loa đàn vừa đủ nghe và đánh từng nốt rõ. Micro nghe tốt nhất với nốt đơn; hợp âm đôi khi cần đánh lại. Muốn nối dây USB hoặc Bluetooth MIDI thì mở trang trong app MIDIWeb Browser. Trên máy tính dùng Chrome hoặc Edge, hoặc gõ phím A W S E D F T G Y H U J K.</p>
           <h3>Cách chấm điểm</h3><p>Mỗi bài tính độ chính xác (số nốt đúng so với số lần nhấn sai) và thời gian trung bình mỗi nốt. 3 sao: đúng từ 95% và nhanh dưới 1,5 giây mỗi nốt. 2 sao: đúng từ 85%. Lên cấp cần đủ điểm kinh nghiệm và đạt yêu cầu của cấp đó.</p>
         </div>
       </div>
@@ -517,9 +531,9 @@ let store = { notes: { best: 0, rounds: 0 }, chords: { best: 0, rounds: 0 }, seq
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) store = Object.assign(store, s); } catch (e) {}
 store.seq = store.seq || {}; store.xp = store.xp || 0; store.days = store.days || [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
-const opt = Object.assign({ snd: true, sndMidi: false, hint: true, anyOct: false, black: false, lbl: 'both' }, store.opt);
+const opt = Object.assign({ snd: true, sndMidi: false, hint: true, anyOct: false, black: false, lbl: 'both', micSens: 'mid' }, store.opt);
 for (const k of ['snd','sndMidi','hint','anyOct','black']) $(k).checked = !!opt[k];
-$('lbl').value = opt.lbl;
+$('lbl').value = opt.lbl; $('micSens').value = opt.micSens || 'mid';
 const rec = id => store.seq[id] || null;
 const bestOf = id => (rec(id) || {}).best || 0;
 const starsOf = id => { const r = rec(id); return r ? (r.stars != null ? r.stars : (r.best >= 85 ? 2 : 1)) : 0; };
@@ -684,7 +698,7 @@ function noteOn(m, src) {
     if (latched.has(m)) { latched.delete(m); paint(); return; }
     latched.add(m);
   } else held.add(m);
-  if (opt.snd && (src !== 'midi' || opt.sndMidi)) tone(m);
+  if (opt.snd && ((src !== 'midi' && src !== 'mic') || (src === 'midi' && opt.sndMidi))) tone(m);
   if (!playing()) return;
   paint(); lesson().on(m);
 }
@@ -739,10 +753,8 @@ function usePort(id) {
 $('dev').addEventListener('change', e => usePort(e.target.value));
 $('go').addEventListener('click', async () => {
   audio(); show('home');
-  if (!navigator.requestMIDIAccess) {
-    status('Trình duyệt này chưa đọc được đàn. Trên iPad, anh mở trang bằng app MIDIWeb Browser. Trên máy tính, anh dùng Chrome hoặc Edge.', 'err', 'Không hỗ trợ MIDI');
-    return;
-  }
+  if (mic) { stopMic(); return; }
+  if (!navigator.requestMIDIAccess) { startMic(); return; }
   status('Đang xin quyền dùng MIDI…', '', 'Đang kết nối');
   try {
     access = await navigator.requestMIDIAccess({ sysex: false });
@@ -755,6 +767,95 @@ $('go').addEventListener('click', async () => {
     else status('Không mở được MIDI: ' + (e && e.message ? e.message : 'lỗi không rõ') + '.', 'err', 'Lỗi MIDI');
   }
 });
+
+/* ---------- microphone (when the browser has no MIDI, e.g. Safari on iPad) ---------- */
+let mic = null;
+const SENS = { low: 0.03, mid: 0.012, high: 0.005 };
+function yin(buf, sr) {
+  // YIN pitch: returns [freq, clarity] or null
+  const n = buf.length >> 1, minL = Math.floor(sr / 1400), maxL = Math.min(n - 1, Math.ceil(sr / 60));
+  const d = new Float32Array(maxL + 1);
+  for (let l = minL; l <= maxL; l++) { let s = 0; for (let i = 0; i < n; i++) { const x = buf[i] - buf[i + l]; s += x * x; } d[l] = s; }
+  let run = 0, best = -1;
+  const cm = new Float32Array(maxL + 1);
+  for (let l = minL; l <= maxL; l++) { run += d[l]; cm[l] = run ? d[l] * (l - minL + 1) / run : 1; }
+  for (let l = minL + 1; l < maxL; l++) { if (cm[l] < 0.15) { while (l + 1 < maxL && cm[l + 1] < cm[l]) l++; best = l; break; } }
+  if (best < 0) return null;
+  const a = cm[best - 1], b = cm[best], c = cm[best + 1], den = a + c - 2 * b;
+  const L = den ? best + (a - c) / (2 * den) : best;
+  return [sr / L, 1 - b];
+}
+function bandDb(freq, f, sr, size) {
+  const bin = f * size / sr, lo = Math.max(1, Math.floor(bin * 0.975)), hi = Math.min(freq.length - 1, Math.ceil(bin * 1.025));
+  let m = -200; for (let i = lo; i <= hi; i++) m = Math.max(m, freq[i]); return m;
+}
+async function startMic() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { status('Trình duyệt này không cho dùng micro. Anh mở trang bằng Safari hoặc Chrome.', 'err', 'Không có micro'); return; }
+  status('Đang xin quyền dùng micro…', '', 'Đang bật micro');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) {
+    status(e && e.name === 'NotAllowedError' ? 'Micro chưa được cho phép. Trên iPad, vào Cài đặt > Safari > Micro rồi chọn Hỏi hoặc Cho phép, sau đó bấm Kết nối đàn lần nữa. Trong app Claude, micro không dùng được, anh mở trang bằng Safari.' : 'Không mở được micro: ' + (e && e.message ? e.message : 'lỗi không rõ') + '.', 'err', 'Chưa có micro');
+    return;
+  }
+  const a = audio(), src = a.createMediaStreamSource(stream), an = a.createAnalyser();
+  an.fftSize = 8192; an.smoothingTimeConstant = 0; src.connect(an);
+  mic = { stream, an, src, buf: new Float32Array(4096), fr: new Float32Array(an.frequencyBinCount), prev: 0, armed: true, cand: null, cnt: 0, quiet: 0, t: null };
+  $('micLvl').hidden = false;
+  status('Đang nghe tiếng đàn qua micro. Bật loa đàn vừa đủ nghe, đánh từng nốt rõ. Bấm nút trên cùng lần nữa để tắt micro.', 'on', 'Đang nghe micro');
+  $('micBtn').textContent = 'Tắt micro';
+  mic.t = setInterval(micTick, 35);
+}
+function stopMic() {
+  if (!mic) return;
+  clearInterval(mic.t); mic.stream.getTracks().forEach(t => t.stop()); try { mic.src.disconnect(); } catch (e) {}
+  mic = null; $('micLvl').hidden = true; $('micBtn').textContent = 'Bật micro';
+  status('Đã tắt micro. Anh vẫn chạm phím trên màn hình để tập được.', '', 'Kết nối đàn');
+}
+function micHit(ms) {
+  ms.forEach(m => noteOn(m, 'mic'));
+  setTimeout(() => ms.forEach(m => noteOff(m, 'mic')), 260);
+}
+function micTick() {
+  const M = mic; if (!M) return;
+  const ctx = audio(); if (!ctx) return;
+  M.an.getFloatTimeDomainData(M.buf);
+  let rms = 0; for (let i = 0; i < M.buf.length; i++) rms += M.buf[i] * M.buf[i]; rms = Math.sqrt(rms / M.buf.length);
+  $('micLvl').firstElementChild.style.width = Math.min(100, rms * 900) + '%';
+  const thr = SENS[opt.micSens] || SENS.mid;
+  if (Q.demoT) { M.prev = rms; M.armed = false; return; }       // ignore the page's own demo sound
+  if (rms < thr * 0.6) { if (++M.quiet > 2) M.armed = true; }
+  else M.quiet = 0;
+  const onset = rms > thr && (M.armed || rms > M.prev * 1.8);
+  M.prev = rms * 0.7 + M.prev * 0.3;
+  if (onset && !M.cand) { M.cand = { frames: 0, votes: {} }; M.armed = false; }
+  if (!M.cand) return;
+  const C = M.cand; C.frames++;
+  // chord step: look for every expected note in the spectrum
+  const tg = playing() ? targets.map(t => t.m) : [];
+  if (tg.length > 1) {
+    M.an.getFloatFrequencyData(M.fr);
+    const sr = ctx.sampleRate, size = M.an.fftSize, sorted = Array.from(M.fr).slice(20, 2000).sort((x, y) => x - y), med = sorted[sorted.length >> 1];
+    const ok = tg.every(m => { const f = 440 * 2 ** ((m - 69) / 12); return Math.max(bandDb(M.fr, f, sr, size), bandDb(M.fr, 2 * f, sr, size) - 6) - med > 28; });
+    if (ok) { M.cand = null; micHit(tg); return; }
+  }
+  const r = yin(M.buf, ctx.sampleRate);
+  if (r && r[1] > 0.8) {
+    const m = Math.round(69 + 12 * Math.log2(r[0] / 440));
+    if (m >= 36 && m <= 96) C.votes[m] = (C.votes[m] || 0) + 1;
+    const top = Object.entries(C.votes).sort((x, y) => y[1] - x[1])[0];
+    if (top && top[1] >= 2) {
+      const m2 = +top[0];
+      // a detected note an octave off from the one expected is usually the piano's overtone
+      const near = tg.find(t => t % 12 === m2 % 12 && Math.abs(t - m2) === 12);
+      if (tg.length > 1 && !tg.includes(m2) && !near && C.frames < 6) return; // keep listening for the chord
+      M.cand = null; micHit([near !== undefined ? near : m2]); return;
+    }
+  }
+  if (C.frames > 10) M.cand = null;
+}
+$('micBtn').addEventListener('click', () => { audio(); mic ? stopMic() : startMic(); });
+$('micSens').addEventListener('change', e => { opt.micSens = e.target.value; store.opt = opt; save(); });
 
 /* ---------- levels ---------- */
 const cntLv = (lv, st) => PIECES.filter(p => p.lv === lv && starsOf(p.id) >= st).length;
@@ -1294,6 +1395,14 @@ $('lbl').addEventListener('change', e => { opt.lbl = e.target.value; store.opt =
 
 /* state across reloads */
 function snap() { window.claude?.hot?.snapshot?.(() => ({ view, filt, item: !$('play').hidden && mode === 'seq' ? Q.item.id : null, mode: !$('play').hidden ? mode : null })); }
+{
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  let dismissed = false; try { dismissed = localStorage.getItem('hocDanPiano.inst') === '1'; } catch (e) {}
+  $('inst').hidden = !(ALONE && ios && !standalone && !dismissed);
+  $('instX').addEventListener('click', () => { $('inst').hidden = true; try { localStorage.setItem('hocDanPiano.inst', '1'); } catch (e) {} });
+  if (!navigator.requestMIDIAccess && ALONE) $('st').textContent = 'Bấm Kết nối đàn để trang nghe tiếng đàn qua micro, hoặc chạm phím trên màn hình để tập.';
+}
 buildKb(); renderAll();
 const boot = d => {
   d = d || {}; filt = d.filt || 0; show(d.view || 'home'); renderPractice();
