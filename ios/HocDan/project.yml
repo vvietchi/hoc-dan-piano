@@ -1,0 +1,44 @@
+name: HocDan
+options:
+  bundleIdPrefix: vn.vvietchi
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  HocDan:
+    type: application
+    platform: iOS
+    sources:
+      - path: HocDan
+      - path: web
+        type: folder
+        buildPhase: resources
+    info:
+      path: HocDan/Info.plist
+      properties:
+        CFBundleDisplayName: "Học đàn"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSMicrophoneUsageDescription: "Học đàn nghe tiếng đàn qua micro để chấm nốt khi đàn chưa nối dây MIDI."
+        NSBluetoothAlwaysUsageDescription: "Học đàn dùng Bluetooth để nối với đàn piano điện có Bluetooth MIDI."
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: vn.vvietchi.hocdan
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
