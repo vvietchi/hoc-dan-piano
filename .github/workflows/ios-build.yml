@@ -1,0 +1,18 @@
+name: Kiểm tra build app iPad
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios-build.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài XcodeGen
+        run: brew install xcodegen
+      - name: Tạo dự án
+        working-directory: ios/HocDan
+        run: xcodegen
+      - name: Build cho iOS Simulator (không ký)
+        working-directory: ios/HocDan
+        run: xcodebuild -project HocDan.xcodeproj -scheme HocDan -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40; exit ${PIPESTATUS[0]}
